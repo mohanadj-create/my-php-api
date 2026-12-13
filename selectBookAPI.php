@@ -1,45 +1,24 @@
-<?php 
-    //1- database connection
-    $con = mysqli_connect("localhost:3306", "root", "", "bookstore"); 
-    //2- create XML tree 
-    $xml = new DOMDocument("1.0", "UTF-8"); 
-    $root = $xml->createElement("Bookstore"); 
-    $xml ->appendChild($root); 
-    //$book = $xml ->createElement("book"); 
-    //$root->appendChild($book); 
-    $isbn = $_GET['isbn'];  
-    if($con)
-    {
-      //
-      if($isbn == "ALL")
-        $sql = "SELECT * FROM books";
-      else
-      {
-          $s = $_GET['isbn']; 
-          $sql = "SELECT * FROM books WHERE ISBN = '$s'";  
-      }
-      $q = mysqli_query($con, $sql);
-      
-      while($row = mysqli_fetch_array($q, MYSQLI_ASSOC))
-      {
-          
-      $book = $xml ->createElement("book"); 
-      //book childs
-      $ISBN = $xml ->createElement("ISBN", $row['ISBN']); 
-      $Title = $xml ->createElement("Title", $row['Title']);
-      $EditionNo = $xml ->createElement("EditionNo", $row['EditionNo']);
-      $copyright = $xml ->createElement("CopyRight", $row['CopyRight']);
+<?php
+// Allow external apps to access this API
+header("Access-Control-Allow-Origin: *");
+// Tell the browser/client to expect XML
+header("Content-Type: application/xml; charset=UTF-8");
 
-      $book ->appendChild($ISBN); 
-      $book ->appendChild($Title); 
-      $book ->appendChild($EditionNo); 
-      $book ->appendChild($copyright); 
-      
-      
-      $root->appendChild($book);  
-       
-      }
-    }
-    $xml->formatOutput = true; 
-    echo ($xml->saveXML());
-  ?>
+// Sample API data
+$data = [
+    "status" => "success",
+    "message" => "Hello from your PHP XML API!",
+    "timestamp" => time()
+];
+
+// Create the root XML element
+$xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8"?><response/>');
+
+// Convert the array into XML tags
+foreach ($data as $key => $value) {
+    $xml->addChild($key, htmlspecialchars($value));
+}
+
+// Output the formatted XML
+echo $xml->asXML();
+?>
